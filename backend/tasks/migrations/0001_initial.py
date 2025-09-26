@@ -6,69 +6,163 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('projects', '0001_initial'),
+        ("projects", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Task',
+            name="Task",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('title', models.CharField(help_text='Task title', max_length=200, validators=[django.core.validators.MinLengthValidator(3)])),
-                ('description', models.TextField(blank=True, help_text='Detailed task description')),
-                ('status', models.CharField(choices=[('TODO', 'To Do'), ('IN_PROGRESS', 'In Progress'), ('DONE', 'Done'), ('CANCELLED', 'Cancelled')], default='TODO', help_text='Current task status', max_length=20)),
-                ('assignee_email', models.EmailField(blank=True, help_text='Email of the person assigned to this task', max_length=254, validators=[django.core.validators.EmailValidator()])),
-                ('due_date', models.DateTimeField(blank=True, help_text='Task due date and time', null=True)),
-                ('project', models.ForeignKey(help_text='Project this task belongs to', on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='projects.project')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "title",
+                    models.CharField(
+                        help_text="Task title",
+                        max_length=200,
+                        validators=[django.core.validators.MinLengthValidator(3)],
+                    ),
+                ),
+                (
+                    "description",
+                    models.TextField(blank=True, help_text="Detailed task description"),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("TODO", "To Do"),
+                            ("IN_PROGRESS", "In Progress"),
+                            ("DONE", "Done"),
+                            ("CANCELLED", "Cancelled"),
+                        ],
+                        default="TODO",
+                        help_text="Current task status",
+                        max_length=20,
+                    ),
+                ),
+                (
+                    "assignee_email",
+                    models.EmailField(
+                        blank=True,
+                        help_text="Email of the person assigned to this task",
+                        max_length=254,
+                        validators=[django.core.validators.EmailValidator()],
+                    ),
+                ),
+                (
+                    "due_date",
+                    models.DateTimeField(
+                        blank=True, help_text="Task due date and time", null=True
+                    ),
+                ),
+                (
+                    "project",
+                    models.ForeignKey(
+                        help_text="Project this task belongs to",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="tasks",
+                        to="projects.project",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Task',
-                'verbose_name_plural': 'Tasks',
-                'db_table': 'tasks',
+                "verbose_name": "Task",
+                "verbose_name_plural": "Tasks",
+                "db_table": "tasks",
             },
         ),
         migrations.CreateModel(
-            name='TaskComment',
+            name="TaskComment",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('content', models.TextField(help_text='Comment content', validators=[django.core.validators.MinLengthValidator(1)])),
-                ('author_email', models.EmailField(help_text='Email of the comment author', max_length=254, validators=[django.core.validators.EmailValidator()])),
-                ('task', models.ForeignKey(help_text='Task this comment belongs to', on_delete=django.db.models.deletion.CASCADE, related_name='comments', to='tasks.task')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "content",
+                    models.TextField(
+                        help_text="Comment content",
+                        validators=[django.core.validators.MinLengthValidator(1)],
+                    ),
+                ),
+                (
+                    "author_email",
+                    models.EmailField(
+                        help_text="Email of the comment author",
+                        max_length=254,
+                        validators=[django.core.validators.EmailValidator()],
+                    ),
+                ),
+                (
+                    "task",
+                    models.ForeignKey(
+                        help_text="Task this comment belongs to",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="comments",
+                        to="tasks.task",
+                    ),
+                ),
             ],
             options={
-                'verbose_name': 'Task Comment',
-                'verbose_name_plural': 'Task Comments',
-                'db_table': 'task_comments',
-                'ordering': ['created_at'],
-                'indexes': [models.Index(fields=['task', 'created_at'], name='task_commen_task_id_413a08_idx'), models.Index(fields=['author_email'], name='task_commen_author__b3f352_idx')],
+                "verbose_name": "Task Comment",
+                "verbose_name_plural": "Task Comments",
+                "db_table": "task_comments",
+                "ordering": ["created_at"],
+                "indexes": [
+                    models.Index(
+                        fields=["task", "created_at"],
+                        name="task_commen_task_id_413a08_idx",
+                    ),
+                    models.Index(
+                        fields=["author_email"], name="task_commen_author__b3f352_idx"
+                    ),
+                ],
             },
         ),
         migrations.AddIndex(
-            model_name='task',
-            index=models.Index(fields=['project', 'status'], name='tasks_project_fe19a5_idx'),
+            model_name="task",
+            index=models.Index(
+                fields=["project", "status"], name="tasks_project_fe19a5_idx"
+            ),
         ),
         migrations.AddIndex(
-            model_name='task',
-            index=models.Index(fields=['project', 'assignee_email'], name='tasks_project_bfcb13_idx'),
+            model_name="task",
+            index=models.Index(
+                fields=["project", "assignee_email"], name="tasks_project_bfcb13_idx"
+            ),
         ),
         migrations.AddIndex(
-            model_name='task',
-            index=models.Index(fields=['status'], name='tasks_status_031d4c_idx'),
+            model_name="task",
+            index=models.Index(fields=["status"], name="tasks_status_031d4c_idx"),
         ),
         migrations.AddIndex(
-            model_name='task',
-            index=models.Index(fields=['assignee_email'], name='tasks_assigne_e5b616_idx'),
+            model_name="task",
+            index=models.Index(
+                fields=["assignee_email"], name="tasks_assigne_e5b616_idx"
+            ),
         ),
         migrations.AlterUniqueTogether(
-            name='task',
-            unique_together={('project', 'title')},
+            name="task",
+            unique_together={("project", "title")},
         ),
     ]

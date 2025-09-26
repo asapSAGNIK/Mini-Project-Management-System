@@ -6,43 +6,35 @@ from core.constants import PROJECT_STATUS_CHOICES
 
 class Project(TimeStampedModel):
     """Project model with organization-scoped access."""
+
     organization = models.ForeignKey(
         Organization,
         on_delete=models.CASCADE,
-        related_name='projects',
-        help_text="Organization this project belongs to"
+        related_name="projects",
+        help_text="Organization this project belongs to",
     )
     name = models.CharField(
-        max_length=200,
-        validators=[MinLengthValidator(3)],
-        help_text="Project name"
+        max_length=200, validators=[MinLengthValidator(3)], help_text="Project name"
     )
-    description = models.TextField(
-        blank=True,
-        help_text="Detailed project description"
-    )
+    description = models.TextField(blank=True, help_text="Detailed project description")
     status = models.CharField(
         max_length=20,
         choices=PROJECT_STATUS_CHOICES,
-        default='ACTIVE',
-        help_text="Current project status"
+        default="ACTIVE",
+        help_text="Current project status",
     )
-    due_date = models.DateField(
-        null=True,
-        blank=True,
-        help_text="Project due date"
-    )
+    due_date = models.DateField(null=True, blank=True, help_text="Project due date")
 
     class Meta:
-        db_table = 'projects'
+        db_table = "projects"
         indexes = [
-            models.Index(fields=['organization', 'status']),
-            models.Index(fields=['organization', 'due_date']),
-            models.Index(fields=['status']),
+            models.Index(fields=["organization", "status"]),
+            models.Index(fields=["organization", "due_date"]),
+            models.Index(fields=["status"]),
         ]
-        unique_together = [['organization', 'name']]
-        verbose_name = 'Project'
-        verbose_name_plural = 'Projects'
+        unique_together = [["organization", "name"]]
+        verbose_name = "Project"
+        verbose_name_plural = "Projects"
 
     def __str__(self):
         return f"{self.name} ({self.organization.name})"
@@ -56,7 +48,7 @@ class Project(TimeStampedModel):
 
     def get_completed_task_count(self):
         """Get number of completed tasks for this project."""
-        return self.tasks.filter(status='DONE').count()
+        return self.tasks.filter(status="DONE").count()
 
     def get_completion_rate(self):
         """Calculate project completion rate based on tasks."""
@@ -71,4 +63,5 @@ class Project(TimeStampedModel):
         if not self.due_date:
             return False
         from django.utils import timezone
-        return self.due_date < timezone.now().date() and self.status != 'COMPLETED'
+
+        return self.due_date < timezone.now().date() and self.status != "COMPLETED"

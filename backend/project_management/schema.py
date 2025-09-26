@@ -95,14 +95,14 @@ class TaskCommentType(DjangoObjectType):
 class TaskAttachmentType(DjangoObjectType):
     file_size_display = graphene.String()
     file_icon = graphene.String()
-    
+
     class Meta:
         model = TaskAttachment
         fields = "__all__"
-    
+
     def resolve_file_size_display(self, info):
         return self.get_file_size_display()
-    
+
     def resolve_file_icon(self, info):
         return self.get_file_icon()
 
@@ -149,16 +149,15 @@ class Query(graphene.ObjectType):
         status=graphene.String(),
         search=graphene.String(description="Search in project name and description"),
         first=graphene.Int(description="Max items to return (default 50, max 100)"),
-        after=graphene.ID(description="Return items with id greater than this cursor")
+        after=graphene.ID(description="Return items with id greater than this cursor"),
     )
     project = graphene.Field(
         ProjectType,
         id=graphene.ID(required=True),
-        organization_slug=graphene.String(required=True)
+        organization_slug=graphene.String(required=True),
     )
     project_stats = graphene.Field(
-        lambda: ProjectStatsType,
-        organization_slug=graphene.String(required=True)
+        lambda: ProjectStatsType, organization_slug=graphene.String(required=True)
     )
 
     # Task queries
@@ -169,12 +168,12 @@ class Query(graphene.ObjectType):
         status=graphene.String(),
         search=graphene.String(description="Search in task title and description"),
         first=graphene.Int(description="Max items to return (default 50, max 100)"),
-        after=graphene.ID(description="Return items with id greater than this cursor")
+        after=graphene.ID(description="Return items with id greater than this cursor"),
     )
     task = graphene.Field(
         TaskType,
         id=graphene.ID(required=True),
-        organization_slug=graphene.String(required=True)
+        organization_slug=graphene.String(required=True),
     )
 
     def resolve_organizations(self, info):
@@ -186,17 +185,18 @@ class Query(graphene.ObjectType):
         except Organization.DoesNotExist:
             return None
 
-    def resolve_projects(self, info, organization_slug, status=None, search=None, first=None, after=None):
+    def resolve_projects(
+        self, info, organization_slug, status=None, search=None, first=None, after=None
+    ):
         _validate_status(status, PROJECT_STATUS_VALUES, "status")
         try:
             organization = Organization.objects.get(slug=organization_slug)
-            projects = Project.objects.filter(organization=organization).order_by('id')
+            projects = Project.objects.filter(organization=organization).order_by("id")
             if status:
                 projects = projects.filter(status=status)
             if search:
                 projects = projects.filter(
-                    Q(name__icontains=search) | 
-                    Q(description__icontains=search)
+                    Q(name__icontains=search) | Q(description__icontains=search)
                 )
             # Pagination: after is an id cursor
             if after:
@@ -226,47 +226,58 @@ class Query(graphene.ObjectType):
         try:
             organization = Organization.objects.get(slug=organization_slug)
             projects = Project.objects.filter(organization=organization)
-            
+
             total_projects = projects.count()
-            active_projects = projects.filter(status='ACTIVE').count()
-            completed_projects = projects.filter(status='COMPLETED').count()
-            
+            active_projects = projects.filter(status="ACTIVE").count()
+            completed_projects = projects.filter(status="COMPLETED").count()
+
             # Calculate completion rate based on PROJECT completion, not task completion
-            completed_projects_count = projects.filter(status='COMPLETED').count()
+            completed_projects_count = projects.filter(status="COMPLETED").count()
             completion_rate = 0
             if total_projects > 0:
-                completion_rate = round((completed_projects_count / total_projects) * 100, 2)
-            
+                completion_rate = round(
+                    (completed_projects_count / total_projects) * 100, 2
+                )
+
             # Still need to calculate task stats for the stats display
-            total_tasks = Task.objects.filter(project__organization=organization).count()
-            completed_tasks = Task.objects.filter(
-                project__organization=organization,
-                status='DONE'
+            total_tasks = Task.objects.filter(
+                project__organization=organization
             ).count()
-            
+            completed_tasks = Task.objects.filter(
+                project__organization=organization, status="DONE"
+            ).count()
+
             return ProjectStatsType(
                 total_projects=total_projects,
                 active_projects=active_projects,
                 completed_projects=completed_projects,
                 total_tasks=total_tasks,
                 completed_tasks=completed_tasks,
-                completion_rate=completion_rate
+                completion_rate=completion_rate,
             )
         except Organization.DoesNotExist:
             return None
 
-    def resolve_tasks(self, info, project_id, organization_slug, status=None, search=None, first=None, after=None):
+    def resolve_tasks(
+        self,
+        info,
+        project_id,
+        organization_slug,
+        status=None,
+        search=None,
+        first=None,
+        after=None,
+    ):
         _validate_status(status, TASK_STATUS_VALUES, "status")
         try:
             organization = Organization.objects.get(slug=organization_slug)
             project = Project.objects.get(id=project_id, organization=organization)
-            tasks = Task.objects.filter(project=project).order_by('id')
+            tasks = Task.objects.filter(project=project).order_by("id")
             if status:
                 tasks = tasks.filter(status=status)
             if search:
                 tasks = tasks.filter(
-                    Q(title__icontains=search) | 
-                    Q(description__icontains=search)
+                    Q(title__icontains=search) | Q(description__icontains=search)
                 )
             if after:
                 try:
@@ -319,13 +330,13 @@ class CreateProject(graphene.Mutation):
             project = Project.objects.create(
                 organization=organization,
                 name=input.name,
-                description=input.description or '',
-                status=input.status or 'ACTIVE',
-                due_date=input.due_date
+                description=input.description or "",
+                status=input.status or "ACTIVE",
+                due_date=input.due_date,
             )
             return CreateProject(project=project, success=True, errors=[])
         except Organization.DoesNotExist:
-            return CreateProject(success=False, errors=['Organization not found'])
+            return CreateProject(success=False, errors=["Organization not found"])
         except Exception as e:
             return CreateProject(success=False, errors=[str(e)])
 
@@ -344,7 +355,7 @@ class UpdateProject(graphene.Mutation):
         try:
             organization = Organization.objects.get(slug=organization_slug)
             project = Project.objects.get(id=id, organization=organization)
-            
+
             _validate_required_str(input.name, "name", min_len=3)
             project.name = input.name
             project.description = input.description or project.description
@@ -352,18 +363,19 @@ class UpdateProject(graphene.Mutation):
                 _validate_status(input.status, PROJECT_STATUS_VALUES, "status")
                 project.status = input.status
                 # If project is being completed, mark all tasks as completed
-                if input.status == 'COMPLETED':
+                if input.status == "COMPLETED":
                     from tasks.models import Task
-                    Task.objects.filter(project=project).update(status='DONE')
+
+                    Task.objects.filter(project=project).update(status="DONE")
             if input.due_date:
                 project.due_date = input.due_date
-            
+
             project.save()
             return UpdateProject(project=project, success=True, errors=[])
         except Organization.DoesNotExist:
-            return UpdateProject(success=False, errors=['Organization not found'])
+            return UpdateProject(success=False, errors=["Organization not found"])
         except Project.DoesNotExist:
-            return UpdateProject(success=False, errors=['Project not found'])
+            return UpdateProject(success=False, errors=["Project not found"])
         except Exception as e:
             return UpdateProject(success=False, errors=[str(e)])
 
@@ -383,21 +395,23 @@ class CreateTask(graphene.Mutation):
             _validate_required_str(input.title, "title", min_len=3)
             _validate_optional_email(input.assignee_email, "assignee_email")
             organization = Organization.objects.get(slug=organization_slug)
-            project = Project.objects.get(id=input.project_id, organization=organization)
-            
+            project = Project.objects.get(
+                id=input.project_id, organization=organization
+            )
+
             task = Task.objects.create(
                 project=project,
                 title=input.title,
-                description=input.description or '',
-                status=input.status or 'TODO',
-                assignee_email=input.assignee_email or '',
-                due_date=input.due_date
+                description=input.description or "",
+                status=input.status or "TODO",
+                assignee_email=input.assignee_email or "",
+                due_date=input.due_date,
             )
             return CreateTask(task=task, success=True, errors=[])
         except Organization.DoesNotExist:
-            return CreateTask(success=False, errors=['Organization not found'])
+            return CreateTask(success=False, errors=["Organization not found"])
         except Project.DoesNotExist:
-            return CreateTask(success=False, errors=['Project not found'])
+            return CreateTask(success=False, errors=["Project not found"])
         except Exception as e:
             return CreateTask(success=False, errors=[str(e)])
 
@@ -416,7 +430,7 @@ class UpdateTask(graphene.Mutation):
         try:
             organization = Organization.objects.get(slug=organization_slug)
             task = Task.objects.get(id=id, project__organization=organization)
-            
+
             _validate_required_str(input.title, "title", min_len=3)
             _validate_optional_email(input.assignee_email, "assignee_email")
             task.title = input.title
@@ -428,13 +442,13 @@ class UpdateTask(graphene.Mutation):
                 task.assignee_email = input.assignee_email
             if input.due_date:
                 task.due_date = input.due_date
-            
+
             task.save()
             return UpdateTask(task=task, success=True, errors=[])
         except Organization.DoesNotExist:
-            return UpdateTask(success=False, errors=['Organization not found'])
+            return UpdateTask(success=False, errors=["Organization not found"])
         except Task.DoesNotExist:
-            return UpdateTask(success=False, errors=['Task not found'])
+            return UpdateTask(success=False, errors=["Task not found"])
         except Exception as e:
             return UpdateTask(success=False, errors=[str(e)])
 
@@ -451,18 +465,18 @@ class AddTaskComment(graphene.Mutation):
     def mutate(self, info, organization_slug, input):
         try:
             organization = Organization.objects.get(slug=organization_slug)
-            task = Task.objects.get(id=input.task_id, project__organization=organization)
-            
+            task = Task.objects.get(
+                id=input.task_id, project__organization=organization
+            )
+
             comment = TaskComment.objects.create(
-                task=task,
-                content=input.content,
-                author_email=input.author_email
+                task=task, content=input.content, author_email=input.author_email
             )
             return AddTaskComment(comment=comment, success=True, errors=[])
         except Organization.DoesNotExist:
-            return AddTaskComment(success=False, errors=['Organization not found'])
+            return AddTaskComment(success=False, errors=["Organization not found"])
         except Task.DoesNotExist:
-            return AddTaskComment(success=False, errors=['Task not found'])
+            return AddTaskComment(success=False, errors=["Task not found"])
         except Exception as e:
             return AddTaskComment(success=False, errors=[str(e)])
 
@@ -480,36 +494,53 @@ class UploadTaskFile(graphene.Mutation):
     success = graphene.Boolean()
     errors = graphene.List(graphene.String)
 
-    def mutate(self, info, organization_slug, task_id, file, file_name, content_type, uploaded_by):
+    def mutate(
+        self,
+        info,
+        organization_slug,
+        task_id,
+        file,
+        file_name,
+        content_type,
+        uploaded_by,
+    ):
         try:
             import base64
-            import os
             from django.core.files.base import ContentFile
-            from django.conf import settings
-            
+
             # Validate organization access
             organization = Organization.objects.get(slug=organization_slug)
             task = Task.objects.get(id=task_id, project__organization=organization)
-            
+
             # Validate file size (max 10MB)
             file_data = base64.b64decode(file)
             if len(file_data) > 10 * 1024 * 1024:  # 10MB
-                return UploadTaskFile(success=False, errors=['File size exceeds 10MB limit'])
-            
+                return UploadTaskFile(
+                    success=False, errors=["File size exceeds 10MB limit"]
+                )
+
             # Validate file type
             allowed_types = [
-                'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-                'application/pdf', 'text/plain',
-                'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'application/zip', 'application/x-rar-compressed'
+                "image/jpeg",
+                "image/png",
+                "image/gif",
+                "image/webp",
+                "application/pdf",
+                "text/plain",
+                "application/msword",
+                "application/vnd.openxmlformats-officedocument."
+                "wordprocessingml.document",
+                "application/vnd.ms-excel",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/zip",
+                "application/x-rar-compressed",
             ]
             if content_type not in allowed_types:
-                return UploadTaskFile(success=False, errors=['File type not allowed'])
-            
+                return UploadTaskFile(success=False, errors=["File type not allowed"])
+
             # Create file object
             file_obj = ContentFile(file_data, name=file_name)
-            
+
             # Create attachment
             attachment = TaskAttachment.objects.create(
                 task=task,
@@ -517,15 +548,15 @@ class UploadTaskFile(graphene.Mutation):
                 name=file_name,
                 size=len(file_data),
                 content_type=content_type,
-                uploaded_by=uploaded_by
+                uploaded_by=uploaded_by,
             )
-            
+
             return UploadTaskFile(attachment=attachment, success=True, errors=[])
-            
+
         except Organization.DoesNotExist:
-            return UploadTaskFile(success=False, errors=['Organization not found'])
+            return UploadTaskFile(success=False, errors=["Organization not found"])
         except Task.DoesNotExist:
-            return UploadTaskFile(success=False, errors=['Task not found'])
+            return UploadTaskFile(success=False, errors=["Task not found"])
         except Exception as e:
             return UploadTaskFile(success=False, errors=[str(e)])
 
@@ -543,23 +574,22 @@ class DeleteTaskFile(graphene.Mutation):
             # Validate organization access
             organization = Organization.objects.get(slug=organization_slug)
             attachment = TaskAttachment.objects.get(
-                id=attachment_id, 
-                task__project__organization=organization
+                id=attachment_id, task__project__organization=organization
             )
-            
+
             # Delete the file from storage
             if attachment.file:
                 attachment.file.delete(save=False)
-            
+
             # Delete the database record
             attachment.delete()
-            
+
             return DeleteTaskFile(success=True, errors=[])
-            
+
         except Organization.DoesNotExist:
-            return DeleteTaskFile(success=False, errors=['Organization not found'])
+            return DeleteTaskFile(success=False, errors=["Organization not found"])
         except TaskAttachment.DoesNotExist:
-            return DeleteTaskFile(success=False, errors=['File not found'])
+            return DeleteTaskFile(success=False, errors=["File not found"])
         except Exception as e:
             return DeleteTaskFile(success=False, errors=[str(e)])
 

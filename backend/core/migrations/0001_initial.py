@@ -4,28 +4,55 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Organization',
+            name="Organization",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(help_text='Organization name', max_length=100)),
-                ('slug', models.SlugField(help_text='URL-friendly organization identifier', max_length=100, unique=True)),
-                ('contact_email', models.EmailField(help_text='Primary contact email for the organization', max_length=254)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "name",
+                    models.CharField(help_text="Organization name", max_length=100),
+                ),
+                (
+                    "slug",
+                    models.SlugField(
+                        help_text="URL-friendly organization identifier",
+                        max_length=100,
+                        unique=True,
+                    ),
+                ),
+                (
+                    "contact_email",
+                    models.EmailField(
+                        help_text="Primary contact email for the organization",
+                        max_length=254,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'verbose_name': 'Organization',
-                'verbose_name_plural': 'Organizations',
-                'db_table': 'organizations',
-                'indexes': [models.Index(fields=['slug'], name='organizatio_slug_5b8b37_idx'), models.Index(fields=['contact_email'], name='organizatio_contact_c4cf5f_idx')],
+                "verbose_name": "Organization",
+                "verbose_name_plural": "Organizations",
+                "db_table": "organizations",
+                "indexes": [
+                    models.Index(fields=["slug"], name="organizatio_slug_5b8b37_idx"),
+                    models.Index(
+                        fields=["contact_email"], name="organizatio_contact_c4cf5f_idx"
+                    ),
+                ],
             },
         ),
     ]
