@@ -2,13 +2,13 @@
 
 A full-stack project management tool built with Django (GraphQL), PostgreSQL, and React (TypeScript, TailwindCSS) featuring organization-based multi-tenancy.
 
-## 🏗️ Architecture
+##  Architecture
 
 - **Backend**: Django 4.x + GraphQL + PostgreSQL
 - **Frontend**: React 18+ + TypeScript + TailwindCSS + Apollo Client
 - **Key Feature**: Organization-based data isolation (multi-tenancy)
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 
@@ -130,7 +130,7 @@ docker-compose up --build
 docker-compose up -d --build
 ```
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 ├── backend/                 # Django backend
@@ -152,7 +152,7 @@ docker-compose up -d --build
 └── README.md              # This file
 ```
 
-## 🔧 Development
+##  Development
 
 ### Backend Development
 
@@ -166,7 +166,7 @@ docker-compose up -d --build
 - **Hot Reload**: Enabled by default
 - **TypeScript**: Strict mode enabled
 
-## 📚 API Documentation
+##  API Documentation
 
 ### GraphQL Endpoints
 
@@ -333,7 +333,7 @@ cd frontend
 npm test
 ```
 
-## 📦 Deployment
+##  Deployment
 
 ### Docker (Optional)
 ```bash
@@ -348,31 +348,31 @@ docker-compose up --build
 4. Build frontend: `npm run build`
 5. Serve with your preferred WSGI server
 
-## 🔐 Security Features
+##  Security Features
 
 - **Multi-tenancy**: Organization-based data isolation
 - **Input Validation**: Server-side validation for all inputs
 - **CORS Configuration**: Properly configured for frontend
 - **Environment Variables**: No hardcoded secrets
 
-## 📊 Features
+##  Features
 
 ### Core Features
-- ✅ Organization management
-- ✅ Project creation and management
-- ✅ Task assignment and tracking
-- ✅ Comment system for tasks
-- ✅ Project statistics and reporting
-- ✅ Responsive design
+-  Organization management
+-  Project creation and management
+-  Task assignment and tracking
+-  Comment system for tasks
+-  Project statistics and reporting
+-  Responsive design
 
 ### Advanced Features
-- 🔄 Real-time updates (GraphQL subscriptions)
-- 🔍 Advanced search and filtering
-- 📁 File attachments
-- 📧 Email notifications
-- 📈 Analytics dashboard
+-  Real-time updates (GraphQL subscriptions)
+-  Advanced search and filtering
+-  File attachments
+-  Email notifications
+-  Analytics dashboard
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -380,10 +380,10 @@ docker-compose up --build
 4. Add tests
 5. Submit a pull request
 
-## 📄 License
+##  License
 
 This project is licensed under the MIT License.
 
-## 🆘 Support
+##  Support
 
 For questions or support, please open an issue in the repository.

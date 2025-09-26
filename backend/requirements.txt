@@ -6,3 +6,5 @@ python-decouple==3.8
 djangorestframework==3.14.0
 Pillow==10.1.0
 pre-commit==3.5.0
+black==23.11.0
+flake8==6.1.0
